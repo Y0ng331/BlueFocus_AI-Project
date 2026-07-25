@@ -1,0 +1,8 @@
+[
+  "pull_materials",
+  "preview_materials",
+  "analyze_materials",
+  "generate_report",
+  "modify_report",
+  "export_report"
+]

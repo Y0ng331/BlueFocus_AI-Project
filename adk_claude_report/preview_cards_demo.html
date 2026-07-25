@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>素材卡片预览 - 交互式组件</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f7fa; padding: 24px; }
+
+.chat-bubble {
+  max-width: 760px;
+  margin: 0 auto;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+  overflow: hidden;
+}
+
+.bubble-header {
+  padding: 16px 20px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: #fff;
+}
+.bubble-header h3 { font-size: 15px; font-weight: 500; }
+.bubble-header .stats {
+  display: flex; gap: 12px; margin-top: 8px; font-size: 12px; opacity: 0.9; flex-wrap: wrap;
+}
+.bubble-header .stats span { background: rgba(255,255,255,0.2); padding: 2px 8px; border-radius: 4px; }
+
+/* 筛选/排序栏 */
+.toolbar {
+  display: flex; gap: 10px; padding: 12px 16px; border-bottom: 1px solid #f0f0f0; align-items: center; flex-wrap: wrap;
+}
+.toolbar select, .toolbar input {
+  font-size: 12px; padding: 5px 10px; border: 1px solid #ddd; border-radius: 6px; outline: none;
+}
+.toolbar select:focus, .toolbar input:focus { border-color: #667eea; }
+.toolbar label { font-size: 12px; color: #666; }
+
+.card-list { padding: 8px 16px; max-height: 600px; overflow-y: auto; }
+
+.material-card {
+  display: flex;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 8px;
+  transition: all 0.2s;
+  cursor: pointer;
+  border-bottom: 1px solid #f0f0f0;
+}
+.material-card:hover { background: #f8f9ff; transform: translateX(2px); }
+.material-card:last-child { border-bottom: none; }
+.material-card.active { background: #f0f3ff; box-shadow: inset 3px 0 0 #667eea; }
+
+.card-rank {
+  width: 24px; height: 24px; border-radius: 50%; background: #eef; color: #667eea;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 600; flex-shrink: 0; margin-top: 8px;
+}
+.card-rank.top3 { background: #667eea; color: #fff; }
+
+.card-thumbnail {
+  width: 80px; height: 80px; border-radius: 6px; overflow: hidden;
+  flex-shrink: 0; position: relative; background: #eee;
+}
+.card-thumbnail img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.3s; }
+.material-card:hover .card-thumbnail img { transform: scale(1.05); }
+.card-thumbnail .media-badge {
+  position: absolute; bottom: 4px; right: 4px;
+  background: rgba(0,0,0,0.7); color: #fff; font-size: 10px; padding: 1px 5px; border-radius: 3px;
+}
+.card-thumbnail .play-icon {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+  width: 28px; height: 28px; background: rgba(255,255,255,0.9); border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.2s;
+}
+.material-card:hover .play-icon { opacity: 1; }
+.play-icon::after { content: '▶'; font-size: 12px; color: #667eea; margin-left: 2px; }
+
+.card-info { flex: 1; min-width: 0; }
+.card-title {
+  font-size: 14px; font-weight: 500; color: #1a1a2e;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 6px;
+}
+.card-meta { display: flex; flex-wrap: wrap; gap: 6px; font-size: 12px; color: #666; }
+.card-meta .tag { background: #f0f2ff; color: #5b6abf; padding: 2px 6px; border-radius: 3px; font-size: 11px; }
+.card-meta .impression { color: #e67e22; font-weight: 500; }
+.card-footer { display: flex; justify-content: space-between; margin-top: 6px; font-size: 11px; color: #999; }
+
+/* 详情面板 */
+.detail-panel {
+  display: none; position: fixed; top: 0; right: 0; width: 420px; height: 100vh;
+  background: #fff; box-shadow: -4px 0 24px rgba(0,0,0,0.12); z-index: 1000;
+  overflow-y: auto; animation: slideIn 0.25s ease;
+}
+.detail-panel.show { display: block; }
+@keyframes slideIn { from { transform: translateX(100%); } to { transform: translateX(0); } }
+
+.detail-close {
+  position: absolute; top: 12px; right: 16px; width: 32px; height: 32px;
+  border: none; background: #f5f5f5; border-radius: 50%; cursor: pointer;
+  font-size: 16px; display: flex; align-items: center; justify-content: center;
+}
+.detail-close:hover { background: #eee; }
+
+.detail-media {
+  width: 100%; height: 240px; background: #111; display: flex;
+  align-items: center; justify-content: center; position: relative;
+}
+.detail-media img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.detail-media video { max-width: 100%; max-height: 100%; }
+
+.detail-body { padding: 20px; }
+.detail-title { font-size: 18px; font-weight: 600; margin-bottom: 12px; color: #1a1a2e; }
+.detail-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px;
+}
+.detail-item { background: #f8f9fa; padding: 10px 12px; border-radius: 8px; }
+.detail-item .label { font-size: 11px; color: #999; margin-bottom: 2px; }
+.detail-item .value { font-size: 14px; font-weight: 500; color: #333; }
+
+.detail-actions {
+  display: flex; gap: 10px; margin-top: 16px; padding-top: 16px; border-top: 1px solid #f0f0f0;
+}
+.detail-actions button {
+  flex: 1; padding: 10px; border: none; border-radius: 8px; cursor: pointer;
+  font-size: 13px; font-weight: 500; transition: all 0.2s;
+}
+.btn-primary { background: #667eea; color: #fff; }
+.btn-primary:hover { background: #5a6fd6; }
+.btn-secondary { background: #f0f2ff; color: #667eea; }
+.btn-secondary:hover { background: #e4e8ff; }
+
+/* 遮罩 */
+.overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.3); z-index: 999; }
+.overlay.show { display: block; }
+
+/* 提示 */
+.toast {
+  position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+  background: #333; color: #fff; padding: 10px 20px; border-radius: 8px;
+  font-size: 13px; opacity: 0; transition: opacity 0.3s; pointer-events: none; z-index: 2000;
+}
+.toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<div class="chat-bubble">
+  <div class="bubble-header">
+    <h3>📊 TOP 10 电商素材预览</h3>
+    <div class="stats">
+      <span>共 84 条素材</span>
+      <span>平均曝光 4,507</span>
+      <span>覆盖 7 个平台</span>
+    </div>
+  </div>
+  <div class="toolbar">
+    <label>排序:</label>
+    <select id="sortBy">
+      <option value="impression">曝光量 ↓</option>
+      <option value="duration">时长 ↓</option>
+      <option value="publish_time">发布时间 ↓</option>
+    </select>
+    <label>平台:</label>
+    <select id="filterPlatform">
+      <option value="">全部</option>
+    </select>
+    <input type="text" id="searchInput" placeholder="搜索标题..." style="width:140px;">
+  </div>
+  <div class="card-list" id="cardList"></div>
+</div>
+
+<!-- 详情侧边面板 -->
+<div class="overlay" id="overlay"></div>
+<div class="detail-panel" id="detailPanel">
+  <button class="detail-close" id="detailClose">×</button>
+  <div class="detail-media" id="detailMedia"></div>
+  <div class="detail-body">
+    <div class="detail-title" id="detailTitle"></div>
+    <div class="detail-grid" id="detailGrid"></div>
+    <div class="detail-actions">
+      <button class="btn-primary" onclick="toast('已加入分析队列')">🔍 加入分析</button>
+      <button class="btn-secondary" onclick="toast('链接已复制')">📋 复制链接</button>
+      <button class="btn-secondary" onclick="toast('已收藏')">⭐ 收藏</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// 模拟 MCP preview_materials 返回的真实数据
+const mockData = [
+  { rank: 1, title: "Shop on Temu - Best Deals", thumbnail_url: "https://sp.dataideaglobal.com/sp_opera/a8bacaecba5c97687ae0b03728e88b73.jpg", media_type: "video", duration: 34, platform: "mobvista", impression: 9256, countries: ["全球"], publish_time: "2025-05-10", video_url: "https://sp.dataideaglobal.com/sp_opera/sample.mp4", advertiser: "www.temu.com" },
+  { rank: 2, title: "Temu Flash Sale - Limited Time", thumbnail_url: "https://sp.dataideaglobal.com/sp_opera/a8bacaecba5c97687ae0b03728e88b73.jpg", media_type: "video", duration: 29, platform: "vungle", impression: 8010, countries: ["FIN"], publish_time: "2025-05-08", video_url: "", advertiser: "www.temu.com" },
+  { rank: 3, title: "无标题", thumbnail_url: "https://sp.dataideaglobal.com/sp_opera/a8bacaecba5c97687ae0b03728e88b73.jpg", media_type: "video", duration: 16, platform: "vungle", impression: 6989, countries: ["KOR"], publish_time: "2025-05-05", video_url: "", advertiser: "www.temu.com" },
+  { rank: 4, title: "Temu im Angebot - Spare heute", thumbnail_url: "https://sp.dataideaglobal.com/sp_opera/a8bacaecba5c97687ae0b03728e88b73.jpg", media_type: "video", duration: 15, platform: "admob", impression: 5273, countries: ["DEU", "AUT", "CHE"], publish_time: "2025-04-28", video_url: "", advertiser: "www.temu.com" },
+  { rank: 5, title: "Compra fácil en Temu", thumbnail_url: "https://sp.dataideaglobal.com/sp_opera/a8bacaecba5c97687ae0b03728e88b73.jpg", media_type: "image", duration: 0, platform: "youtube", impression: 5084, countries: ["全球"], publish_time: "2025-04-22", video_url: "", advertiser: "www.temu.com" },
+  { rank: 6, title: "Cents to Riches Game Ad", thumbnail_url: "https://sp.dataideaglobal.com/sp_opera/a8bacaecba5c97687ae0b03728e88b73.jpg", media_type: "video", duration: 11, platform: "applovin", impression: 6393, countries: ["NZL"], publish_time: "2025-04-15", video_url: "", advertiser: "www.temu.com" },
+  { rank: 7, title: "Summer Collection Preview", thumbnail_url: "https://sp.dataideaglobal.com/sp_opera/a8bacaecba5c97687ae0b03728e88b73.jpg", media_type: "video", duration: 43, platform: "unity_ads", impression: 4771, countries: ["BRA"], publish_time: "2025-04-08", video_url: "", advertiser: "www.temu.com" },
+  { rank: 8, title: "Temu Free Shipping Worldwide", thumbnail_url: "https://sp.dataideaglobal.com/sp_opera/a8bacaecba5c97687ae0b03728e88b73.jpg", media_type: "video", duration: 28, platform: "vungle", impression: 5000, countries: ["USA"], publish_time: "2025-03-30", video_url: "", advertiser: "www.temu.com" },
+  { rank: 9, title: "무료 배송 특가 행사", thumbnail_url: "https://sp.dataideaglobal.com/sp_opera/a8bacaecba5c97687ae0b03728e88b73.jpg", media_type: "video", duration: 16, platform: "vungle", impression: 4988, countries: ["KOR"], publish_time: "2025-03-25", video_url: "", advertiser: "Temu" },
+  { rank: 10, title: "Aproveite as ofertas Temu", thumbnail_url: "https://sp.dataideaglobal.com/sp_opera/a8bacaecba5c97687ae0b03728e88b73.jpg", media_type: "video", duration: 22, platform: "admob", impression: 3891, countries: ["BRA"], publish_time: "2025-03-20", video_url: "", advertiser: "www.temu.com" },
+];
+
+let currentData = [...mockData];
+
+// 初始化平台筛选
+const platforms = [...new Set(mockData.map(d => d.platform))];
+const filterPlatform = document.getElementById('filterPlatform');
+platforms.forEach(p => {
+  const opt = document.createElement('option');
+  opt.value = p; opt.textContent = p;
+  filterPlatform.appendChild(opt);
+});
+
+// 渲染卡片
+function renderCards(data) {
+  const container = document.getElementById('cardList');
+  if (data.length === 0) {
+    container.innerHTML = '<div style="padding:40px;text-align:center;color:#999;">无匹配结果</div>';
+    return;
+  }
+  container.innerHTML = data.map((item, idx) => `
+    <div class="material-card" data-index="${idx}" onclick="openDetail(${idx})">
+      <div class="card-rank ${item.rank <= 3 ? 'top3' : ''}">${item.rank}</div>
+      <div class="card-thumbnail">
+        <img src="${item.thumbnail_url}" alt="${item.title}"
+             onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 80 80%22><rect fill=%22%23ddd%22 width=%2280%22 height=%2280%22/><text x=%2240%22 y=%2244%22 text-anchor=%22middle%22 fill=%22%23999%22 font-size=%2210%22>暂无图</text></svg>'">
+        <span class="media-badge">${item.media_type === 'video' ? '▶ ' + item.duration + 's' : '🖼 图片'}</span>
+        ${item.media_type === 'video' ? '<div class="play-icon"></div>' : ''}
+      </div>
+      <div class="card-info">
+        <div class="card-title">${item.title}</div>
+        <div class="card-meta">
+          <span class="tag">${item.platform}</span>
+          <span class="impression">👁 ${item.impression.toLocaleString()}</span>
+          <span>${item.countries.join(', ')}</span>
+        </div>
+        <div class="card-footer">
+          <span>📅 ${item.publish_time}</span>
+          <span>${item.advertiser}</span>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// 打开详情面板
+function openDetail(idx) {
+  const item = currentData[idx];
+  document.getElementById('overlay').classList.add('show');
+  document.getElementById('detailPanel').classList.add('show');
+
+  // 标记活跃卡片
+  document.querySelectorAll('.material-card').forEach(c => c.classList.remove('active'));
+  document.querySelector(`.material-card[data-index="${idx}"]`).classList.add('active');
+
+  // 媒体区
+  const mediaEl = document.getElementById('detailMedia');
+  if (item.media_type === 'video' && item.video_url) {
+    mediaEl.innerHTML = `<video controls src="${item.video_url}" style="max-width:100%;max-height:100%"></video>`;
+  } else {
+    mediaEl.innerHTML = `<img src="${item.thumbnail_url}" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 240%22><rect fill=%22%23222%22 width=%22400%22 height=%22240%22/><text x=%22200%22 y=%22125%22 text-anchor=%22middle%22 fill=%22%23666%22 font-size=%2214%22>素材预览</text></svg>'">`;
+  }
+
+  // 标题
+  document.getElementById('detailTitle').textContent = item.title;
+
+  // 信息网格
+  document.getElementById('detailGrid').innerHTML = `
+    <div class="detail-item"><div class="label">平台</div><div class="value">${item.platform}</div></div>
+    <div class="detail-item"><div class="label">曝光量</div><div class="value">${item.impression.toLocaleString()}</div></div>
+    <div class="detail-item"><div class="label">类型</div><div class="value">${item.media_type === 'video' ? '视频 ' + item.duration + 's' : '图片'}</div></div>
+    <div class="detail-item"><div class="label">发布时间</div><div class="value">${item.publish_time}</div></div>
+    <div class="detail-item"><div class="label">投放地区</div><div class="value">${item.countries.join(', ')}</div></div>
+    <div class="detail-item"><div class="label">广告主</div><div class="value">${item.advertiser}</div></div>
+  `;
+}
+
+// 关闭详情
+function closeDetail() {
+  document.getElementById('overlay').classList.remove('show');
+  document.getElementById('detailPanel').classList.remove('show');
+  document.querySelectorAll('.material-card').forEach(c => c.classList.remove('active'));
+}
+document.getElementById('detailClose').onclick = closeDetail;
+document.getElementById('overlay').onclick = closeDetail;
+
+// 排序
+document.getElementById('sortBy').onchange = function() {
+  const key = this.value;
+  currentData.sort((a, b) => {
+    if (key === 'publish_time') return b.publish_time.localeCompare(a.publish_time);
+    return (b[key] || 0) - (a[key] || 0);
+  });
+  renderCards(currentData);
+};
+
+// 平台筛选
+document.getElementById('filterPlatform').onchange = function() {
+  const val = this.value;
+  currentData = val ? mockData.filter(d => d.platform === val) : [...mockData];
+  renderCards(currentData);
+};
+
+// 搜索
+document.getElementById('searchInput').oninput = function() {
+  const q = this.value.toLowerCase();
+  currentData = q ? mockData.filter(d => d.title.toLowerCase().includes(q)) : [...mockData];
+  renderCards(currentData);
+};
+
+// Toast
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2000);
+}
+
+// 键盘关闭
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDetail(); });
+
+// 初始渲染
+renderCards(currentData);
+</script>
+</body>
+</html>

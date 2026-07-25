@@ -1,0 +1,12 @@
+[
+  "anime_query_binded_data",
+  "anime_sync_to_xinying",
+  "anime_sync_to_external",
+  "anime_description_submit",
+  "anime_description_status",
+  "anime_prompt_workflow",
+  "anime_assets_workflow",
+  "anime_batch_import",
+  "anime_batch_query",
+  "anime_batch_export"
+]

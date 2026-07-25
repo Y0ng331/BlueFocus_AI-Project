@@ -1,0 +1,11 @@
+# E2B Sandbox Template 配置
+# 使用 e2b template build 构建后会自动填充 template_id
+
+[template]
+name = "avp-sandbox"
+dockerfile = "e2b.Dockerfile"
+start_cmd = ""
+
+[resources]
+cpu_count = 2
+memory_mb = 2048

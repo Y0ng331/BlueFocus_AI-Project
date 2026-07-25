@@ -1,0 +1,10 @@
+[
+  "query_mixproject_list",
+  "query_mixproject_info",
+  "parse_global_audio",
+  "query_shooting_list",
+  "preview_mix_artwork",
+  "get_candidate_list",
+  "export_to_final_video",
+  "export_to_capcut"
+]

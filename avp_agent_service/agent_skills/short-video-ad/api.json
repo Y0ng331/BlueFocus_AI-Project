@@ -1,0 +1,1 @@
+["svad_llm_chat", "svad_llm_vision", "svad_image_create", "svad_image_query", "svad_tts_minimax", "svad_tts_elevenlabs", "svad_video_create", "svad_video_query", "svad_face_group_create", "svad_face_asset_upload", "svad_face_asset_query", "svad_tos_upload"]

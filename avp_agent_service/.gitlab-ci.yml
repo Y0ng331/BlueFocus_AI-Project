@@ -1,0 +1,67 @@
+#注意，ATLS_*的变量atlantis构建过程中专用的变量，修改这些变量务必确认是否正确，以及新增自定义变量避开ATLS_前缀
+#运行前需要引入通用ci文件，请勿修改此部分
+include:
+  - remote: 'https://git.domob-inc.cn/bluefocus/atlantis/-/raw/dev-offline/.gitlab/ci_template/common_ci.yml'
+stages:
+  - build
+  - notify
+variables:
+  GIT_STRATEGY: "clone"
+  ATLS_NS: ""
+  ATLS_API: "http://atlantisv2.domob-inc.cn"
+  ATLS_LOCAL_CONTROL_SH: 0
+
+#编译生产环境，默认跟踪master分支的提交，如有特殊需求，可指定分支
+compile_prod:
+  extends: .compile_prod
+  # tags: 
+  #   - runner-hk
+  #如果是master分支对应生产环境，则默认无需做以下配置。如果有定制化分支，请反注释以下代码，并添加分支名称
+  #only:
+  #  - master
+
+#编译预发布环境，默认跟踪develop分支的提交，如有特殊需求，可指定分支。
+compile_pre:
+  extends: .compile_pre
+  # tags: 
+  #   - runner-hk
+  #如果是develop分支对应预发布环境，则默认无需做以下配置。如果有定制化分支，请反注释以下代码，并添加分支名称
+  #only:
+  #  - develop
+
+#新增tag时，自动触发编译。默认跟踪打tag事件
+compile_tag:
+  extends: .compile_tag
+  # tags: 
+  #   - runner-hk
+
+#跟踪feature分支代码的提交，自动编译。feature分支定义：除了master,develop,dev-offline和打tag外，其余分支提交都算feature分支。
+compile_test:
+  extends: .compile_test
+  # tags: 
+  #   - runner-hk
+  #默认非以下分支的提交，都属于feature分支
+  #except:
+  #  - tags
+  #  - master
+  #  - develop
+  #  - dev-offline
+
+
+#自动编译+自动部署，默认只跟踪dev-offline分支的提交，用于自动发布测试环境
+compile_and_deploy:
+  extends: .compile_and_deploy
+  # tags: 
+  #   - runner-hk
+  #默认dev-offline分支的提交，会自动发布到测试环境。自动发布的分支一定要再compile_test中排除掉，不然会造成重复打包
+  #only:
+  #  - dev-offline
+
+
+#指定是否需要失败时发送企业微信通知，如果需要，则需要填入企业微信告警群的key  
+#notifyFailWeChat:
+#    extends: .notifyFailWeChat
+#    variables:
+#        GIT_STRATEGY: "clone"
+#        WWX_KEY: "1c9ab238-4d55-414a-8eb8-3aa888a87177"
+

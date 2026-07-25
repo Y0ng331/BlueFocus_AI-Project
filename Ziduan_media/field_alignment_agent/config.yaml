@@ -1,0 +1,78 @@
+# 字段对齐 Agent 配置文件
+
+# Claude API 配置
+claude:
+  model: "claude-opus-4-6-v1"
+  max_tokens: 8192
+  base_url: "https://bmc-llm-relay.bluemediagroup.cn"
+  api_key_env: "BMC_API_KEY"
+
+# 平台配置 - 可扩展
+platforms:
+  tiktok:
+    name: "TikTok"
+    api_doc_base_url: "https://business-api.tiktok.com/portal/docs"
+    endpoints:
+      campaign_create: "/api-reference/v1.3#tag/Campaign/operation/campaign_create"
+      adgroup_create: "/api-reference/v1.3#tag/Ad-Group/operation/adgroup_create"
+      ad_create: "/api-reference/v1.3#tag/Ad/operation/ad_create"
+    levels:
+      - campaign
+      - adgroup
+      - ad
+
+  google_ads:
+    name: "Google Ads"
+    api_doc_base_url: "https://developers.google.com/google-ads/api/reference"
+    endpoints:
+      campaign: "/rpc/google.ads.googleads.v17.services/CampaignService"
+      ad_group: "/rpc/google.ads.googleads.v17.services/AdGroupService"
+      ad: "/rpc/google.ads.googleads.v17.services/AdService"
+    levels:
+      - campaign
+      - ad_group
+      - ad
+
+# 业务字段配置（示例，实际使用时按需修改）
+business_fields:
+  tiktok:
+    campaign:
+      - advertiser_id
+      - objective_type
+      - campaign_name
+      - budget_mode
+      - budget
+    adgroup:
+      - advertiser_id
+      - campaign_id
+      - adgroup_name
+      - budget_mode
+      - budget
+      - schedule_type
+      - schedule_start_time
+      - schedule_end_time
+      - optimization_goal
+      - bid_type
+      - billing_event
+      - pacing
+      - location_ids
+      - saved_audience_id
+      - languages
+    ad:
+      - advertiser_id
+      - adgroup_id
+      - ad_name
+      - identity_type
+      - identity_id
+      - ad_format
+      - image_ids
+      - video_id
+      - ad_text
+      - ad_texts
+      - call_to_action
+      - landing_page_url
+
+# 输出配置
+output:
+  format: "docx"  # docx / json / excel
+  template_style: "adswin"  # 匹配 AdsWin X 文档格式

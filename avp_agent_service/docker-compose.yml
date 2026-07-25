@@ -1,0 +1,31 @@
+services:
+  avp-agent:
+    build:
+      context: .
+      additional_contexts:
+        venv_packages: ./.venv/lib/python3.12/site-packages
+    container_name: avp-agent-service
+    restart: unless-stopped
+    ports:
+      - "8018:8018"
+    volumes:
+      # 1. CC session 工作目录 — 脚本产出、技能文件、E2B 沙箱同步源
+      - /data/avp-agent/cc_sessions:/data/avp-agent/cc_sessions
+      # 2. Claude Code 项目配置（CLAUDE.md、settings、memory 等），容器内 CC CLI 以 root 运行
+      - /data/avp-agent/claude-projects:/root/.claude/projects
+      # 3. 生产配置覆盖
+      - ./conf/config.prod.conf:/app/conf/config.conf:ro
+      # 4. Google 服务账号
+      - ./conf/vertex_auth.json:/app/conf/vertex_auth.json:ro
+      # 5. 日志持久化
+      - /data/avp-agent/logs:/app/logs
+      # 6. 宿主机 skill 目录（用户自建 skill，按 user_uid 隔离，对应 config avp_agent_skills_dir）
+      - /data/avp-agent/skills:/data/avp-agent/skills
+    environment:
+      - E2B_API_KEY=${E2B_API_KEY:-}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+      - GOOGLE_APPLICATION_CREDENTIALS=/app/conf/vertex_auth.json
+      - GOOGLE_CLOUD_PROJECT=blueaitech
+      - GOOGLE_CLOUD_LOCATION=global
+      - GOOGLE_GENAI_USE_VERTEXAI=TRUE
+      - ADK_ENABLE_PROGRESSIVE_SSE_STREAMING=true

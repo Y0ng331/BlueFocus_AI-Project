@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+.git/
+.claude/
+logs/
+*.egg-info/
+.pytest_cache/
+tests/
+*.md
+.gitignore
+.gitlab-ci.yml
+uv.lock

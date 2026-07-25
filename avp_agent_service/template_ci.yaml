@@ -1,0 +1,435 @@
+---
+# https://docs.gitlab.com/ci/variables/predefined_variables/
+variables:
+  GIT_STRATEGY: "clone"
+  FF_TIMESTAMPS: "true"
+
+  #atlantis打包上传工具路径
+  ATLS_OSS: "/usr/local/domob/bin/atlantis-oss"
+  #前端构建指定的npm版本
+  ATLS_NPM: "/usr/local/node-12.16.3/bin/npm"
+  #根据atlantis上服务所在的命名空间，填写对应的namespace prefix
+  #如果是默认命名空间，则这里保持填空
+  ATLS_NS: ""
+  #已废弃，使用ATLS_API_NEW
+  ATLS_API: "http://atlantis-api.bluemedia-inc.com"
+  ATLS_API_NEW: "https://atlantis-api.bluemedia-inc.com"
+
+  #项目工程的根目录路径
+  ATLS_PROJECT_ROOT: ${CI_PROJECT_DIR}
+
+  ATLS_SVC_NAME: ${CI_PROJECT_NAME}
+  ATLS_BRANCH: ${CI_COMMIT_BRANCH}
+  ATLS_GIT_TAG: ${CI_COMMIT_TAG}
+  #构建时需要在git工程的什么位置
+  ATLS_BUILD_EXEC_DIR: "./"
+  #是否使用本地的control.sh, 如果使用本地的control.sh，则不会从atlantis拉取，0：否，1：是
+  ATLS_LOCAL_CONTROL_SH: 0
+
+  #---------------------------------------------docker 构建相关----------------------------------
+
+  #Dockerfile的位置,默认为根目录下(./Dockerfile)
+  ATLS_DOCKER_FILE_PATH: "Dockerfile"
+  #是否使用自定义的dockerfile，如果使用自定义的dockerfile，则不会从atlantis拉取，0：否，1：是
+  ATLS_LOCAL_DOCKERFILE: 1
+  ATLS_USE_LOCAL_IMAGE: ""
+
+  # 使用本地的 build.sh 默认不使用，0: 否 1: 是
+  ATLS_USE_LOCAL_BUILD_SH: 0
+  ATLS_LOCAL_BUILD_FILE_PATH: "./build.sh"
+
+  # 使用 build 脚本进行编译打包推送的返回码，默认为1
+  ATLS_BUILD_RETURN_CODE: 1
+
+  ATLS_AUTO_DEPLOY: 1
+
+  # 获取构建时候的 pipeline 信息
+  ATLS_PIPELINE_ID: ${CI_PIPELINE_ID}
+  ATLS_PIPELINE_URL: ${CI_PIPELINE_URL}
+
+  # 这里指定编译时使用到的 golang 版本路径，需要确保编译机上有该路径否则会导致编译失败
+  ATLS_GOROOT: "/usr/local/go-1.17.2"
+
+  # 这里指定编译时使用到的 java 版本路径，需要确保编译机上有该路径否则会导致编译失败
+  ATLS_JAVA_HOME: "/usr/local/java/jdk1.8.0_144"
+  ATLS_MAVEN_BIN: "/usr/local/apache-maven-3.6.3/bin/mvn"
+  # 构建时指定的python,会替换构建模板的control脚本中的__PYTHON_ENV__
+  PYTHON_ENV: "~/venv3/bin/python"
+  # 该变量会影响到需要进行编译 thrift 或 protobuf 的工程，用到该变量的服务需要在atlantis服务下-> 构建管理功能中配置构建需要的信息
+  # 在ci过程中拷贝rpc文件时，会以该路径为基准进行拷贝，默认为工程根路径
+  ATLS_RPC_TARGET_DIR: "./"
+
+  #   ATLS_RUNNING_BASE_IMAGE: "busybox:latest"
+  #   ATLS_RUNNING_BASE_IMAGE: "harbor-office.domob-inc.cn/ops-hub/centos:7"
+  #   ATLS_RUNNING_BASE_IMAGE: "harbor-office.domob-inc.cn/ops-hub/openjdk:17-jdk"
+  #   ATLS_RUNNING_BASE_IMAGE: "python:3.11.4"
+
+  #----------------------------------------------- thrift 相关配置参数 -----------------------------------------------
+  # 定义项目是否使用 thrift 进行自动拉取编译 1: 是 0: 否
+  ATLS_THRIFT_COMPILE_ENABLED: 0
+
+  # 定义构建 thrift 时的包名称
+  ATLS_THRIFT_PKGNAME: ${CI_PROJECT_NAME}
+
+  # 接口定义的 thrift 工程地址，如果启用 ATLS_THRIFT_COMPILE_ENABLED 则该值必须设置。配置为项目使用到的 thrift 工程的
+  # git 地址， 如: http://git.domob-inc.cn/blueonline/thrift_interface.git 对应拉取哪个分支的代码进行构建，可以通
+  # 过 atlantis 平台详情中 -> 构建管理 -> 分支管理 进行代码分支和 thrift interface 分支进行关联
+  ATLS_THRIFT_GIT: "http://git.domob-inc.cn/blueonline/thrift_interface.git"
+
+  # 编译 thrift 时使用到的编译脚本，填写 ATLS_THRIFT_GIT 工程地址中的相对路径，如 build/gen-gomod-ignore_initialisms.sh
+  # 表示在 clone 代码后会按照 指定的脚本进行编译 thrift
+  ATLS_THRIFT_BUILD_SCRIPT: "build/gen-gomod-ignore_initialisms.sh"
+
+  # thrift 编译后生成的文件目录，填写 ATLS_THRIFT_GIT 工程中的相对路径, 如 build/bfo_thrift
+  ATLS_THRIFT_BUILD_RESULT: "build/bfo_thrift"
+
+  # thrift 编译生成后，需要拷贝到工程的哪个位置，如工程的根目录为 /home/domob/work/atls-k8s-server/
+  # 则会把 ATLS_THRIFT_BUILD_RESULT=build/bfo_thrift ATLS_THRIFT_TARGET=bfo_thrift 则实际会类似
+  # cp -r build/bfo_thrift /home/domob/work/atls-k8s-server/bfo_thrift 的效果
+  ATLS_THRIFT_TARGET: "bfo_thrift"
+
+  #----------------------------------------------- protobuf 相关配置参数 -----------------------------------------------
+  # 定义项目是否使用 proto 编译 1: 是 0: 否
+  ATLS_PROTO_COMPILE_ENABLED: 0
+
+  # proto 文件替换路径，默认为 "pkg/grpc"
+  ATLS_PROTO_TARGET: "pkg/grpc"
+
+  # 是否禁用atlantis构建模板的control.sh,如果设置为1,则不载通过atlantisAPI拉取构建模板中的control.sh,而是使用工程中的control.sh来进行打包(如果需要打包的话)
+  ATLS_DISABLE_CONTROL_SH_TEMPLATE: 0
+
+  # 原来进行镜像推送或中转的逻辑是在 build.sh 中进行处理
+  # 在 build.sh 中会有 image_hosts="__ATLS_K8S_IMAGE_HOSTS__"    # 需要推送的仓库 的占位符
+  # 在下发 build 脚本的时候会进行替换，实际替换后的内容如下
+  #
+  # image_hosts="registry.cn-beijing.aliyuncs.com/domob-bfo|4 oversea-hub.domob-inc.com/atlantis|3"
+  # 以空格分割需要推送的镜像仓库同时以 | 分割推送的模式，是直推还是镜像中转 或 oss 中转
+  # 把这部分逻辑挪到这里处理的时候，则需要提供一个接口下发该列表
+  #
+  # 这里参数用来控制是否开启同步依赖的镜像仓，默认不开启，如开启才会查看 ATLS_DEPS_IMAGE_LIST
+  # 添加该字段是为了进行减少不必要的同步，如服务默认开启后，每次构建都会进行镜像的同步，会导致整个
+  # CI 流程变慢。如果已经完成了依赖镜像的同步，这里可以关闭
+  ATLS_SYNC_DEPS_IMAGE: 0
+  # 当前服务依赖的官方 hub 镜像地址，如果这里填写的有值则会同步到该服务绑定到的各个地域上的镜像仓库中
+  # 如果有多个镜像需要同步，只需按行书写到该变量下
+  # 默认会同步到各个镜像仓的 asi/xxx 下如这里有下面两个镜像需要同步，只需要同步到下面的镜像仓库中
+  #   domob-hub-hb.tencentcloudcr.com/domob-hub
+  #   harbor-office.domob-inc.cn/atlantis
+  # ATLS_DEPS_IMAGE_LIST: |
+  #   golang:1.24.0
+  #   redis:latest
+  #
+  # 实际同步后的镜像仓地址为下地址
+  # domob-hub-hb.tencentcloudcr.com/domob-hub/asi/golang:1.24.0
+  # domob-hub-hb.tencentcloudcr.com/domob-hub/asi/redis:latest
+  # harbor-office.domob-inc.cn/atlantis/asi/golang:1.24.0
+  # harbor-office.domob-inc.cn/atlantis/asi/redis:latest
+  ATLS_DEPS_IMAGE_LIST: |
+
+.compile:
+  stage: build
+  tags:
+    - bfo
+  variables:
+    ATLS_ENV: "prod"
+  only:
+    - master
+  before_script:
+    - |
+      ATLS_API=${ATLS_API_NEW}
+      ATLS_BUILD_REQ_DATA=$(
+        jq -n \
+          --arg svc_name "$ATLS_SVC_NAME" \
+          --arg ns "$ATLS_NS" \
+          --arg env "$ATLS_ENV" \
+          --arg branch "$ATLS_BRANCH" \
+          --arg runningImage "$ATLS_RUNNING_BASE_IMAGE" \
+          --arg dockerfilePath "$ATLS_DOCKER_FILE_PATH" \
+          --arg git_tag "$ATLS_GIT_TAG" \
+          '{
+            svc_name: $svc_name,
+            namespace: $ns,
+            env: $env,
+            svc_branch: $branch,
+            ext_args: {
+              runningImage: $runningImage,
+              dockerfilePath: $dockerfilePath,
+              git_tag: $git_tag
+            }
+          }'
+      )
+
+      ATLS_BUILD_REQ_DATA=$(echo "$ATLS_BUILD_REQ_DATA" | jq -c .)
+
+  script:
+    - |
+      # ========== 初始化阶段 ==========
+      echo "📂 进入构建目录: $ATLS_BUILD_EXEC_DIR"
+      cd "$ATLS_BUILD_EXEC_DIR" || { echo "❌ 无法进入目录 $ATLS_BUILD_EXEC_DIR"; exit 1; }
+      pwd
+
+      # 打印关键环境变量
+      echo "🔧 环境变量:"
+      echo "  ATLS_API: $ATLS_API"
+      echo "  ATLS_BUILD_EXEC_DIR: $ATLS_BUILD_EXEC_DIR"
+      echo "  ATLS_BUILD_REQ_DATA: $ATLS_BUILD_REQ_DATA"
+      echo "  ATLS_LOCAL_CONTROL_SH: $ATLS_LOCAL_CONTROL_SH"
+      echo "  ATLS_LOCAL_DOCKERFILE: $ATLS_LOCAL_DOCKERFILE"
+      echo "  ATLS_USE_LOCAL_BUILD_SH: $ATLS_USE_LOCAL_BUILD_SH"
+
+      # 设置项目路径变量
+      export ATLS_PROJECT_ROOT="${ATLS_PROJECT_ROOT}"
+      export ATLS_BUILD_EXEC_DIR="$ATLS_PROJECT_ROOT/${ATLS_BUILD_EXEC_DIR}"
+      export ATLS_RPC_TARGET_DIR="$ATLS_PROJECT_ROOT/${ATLS_RPC_TARGET_DIR}"
+      export ATLS_USE_LOCAL_IMAGE="${ATLS_USE_LOCAL_IMAGE}"
+
+      source <(curl -sSL https://git.domob-inc.cn/bluefocus/atlantis/-/raw/master/libs/ci.sh)
+
+      if [[ "${ATLS_DEPS_IMAGE_LIST}" != "" ]]; then
+        readarray -t parsed_lines < <(atls::parse_multiline_data "${ATLS_DEPS_IMAGE_LIST}")
+        # 提前检查 image_deps 是否都指定了版本，如果没有指定版本 CI 流程直接退出
+
+        if [[ ${#parsed_lines[@]} -gt 0 ]]; then
+          for image in "${parsed_lines[@]}"; do
+            if [[ "$image" != *:* ]]; then
+              echo "❌ ===>> 当前指定的依赖镜像 $image 没有指定版本号, 请指定后重新构建"
+              exit 1
+            fi
+          done
+
+          echo "解析完成，发现 ${#parsed_lines[@]} 个有效项"
+        fi
+
+        if [[ "${ATLS_SYNC_DEPS_IMAGE}" == "1" ]] && [[ ${#parsed_lines[@]} -gt 0 ]]; then
+          atls::sync_image "${parsed_lines[@]}"
+        fi
+      fi
+
+      # 控制 CI 流程
+      atls::ci_control
+
+#正式环境打包
+.compile_prod:
+  extends: .compile
+  only:
+    - master
+    - main
+  variables:
+    ATLS_ENV: "prod"
+
+#预发布环境打包
+.compile_pre:
+  extends: .compile
+  only:
+    - develop
+  variables:
+    ATLS_ENV: "pre"
+
+#如果要配置tag打包推送的话，单独在这里配置
+.compile_tag:
+  extends: .compile
+  variables:
+    ATLS_ENV: "prod"
+  only:
+    - tags
+
+#测试环境打包
+.compile_test:
+  extends: .compile
+  variables:
+    ATLS_ENV: "test"
+  only:
+    - branches
+  except:
+    - tags
+    - master
+    - main
+    - develop
+
+# 该流程已经不在需要了，在 compile_test 中进行 expect 的分支都会算做 test
+# 是否自动发布直接在 atlantis 服务的实例级别进行绑定即可
+.compile_and_deploy:
+  stage: notify
+  script:
+    - echo "compile_and_deploy is deprecated"
+  only:
+    #自动发布的分支一定要再compile_test中排除掉，不然会造成重复打包
+    - dev-offline
+  tags:
+    - bfo
+
+.notifyFailWeChat:
+  stage: notify
+  variables:
+    GITLAB_API_TOKEN: ""
+  script:
+    - echo ""
+  tags:
+    - bfo
+  when: on_failure
+
+report_failed:
+  stage: notify
+  script:
+    - |
+      # 1) 获取该pipeline构建过程中第一个失败的 job
+      job_id=$(curl --location --header "PRIVATE-TOKEN: ${ATLS_GIT_PRIVATE_TOKEN}" \
+        "$CI_API_V4_URL/projects/$CI_PROJECT_ID/pipelines/$CI_PIPELINE_ID/jobs" | jq -r '.[] | select(.status=="failed") | .id')
+
+      echo "====>> 失败的 job_id=$job_id"
+
+      # 2) 获取 trace 最后 200 行（静默）
+      msg=$(curl -s --header "PRIVATE-TOKEN: ${ATLS_GIT_PRIVATE_TOKEN}" \
+        "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/jobs/${job_id}/trace" | tail -n 200)
+
+      # 3) 获取 job 详情并以 TSV 输出（为每列提供默认值，数值用 tostring
+      tsv=$(curl -s --header "PRIVATE-TOKEN: ${ATLS_GIT_PRIVATE_TOKEN}" \
+        "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/jobs/${job_id}" |
+        jq -r '[.status // "",
+                .ref // "",
+                .created_at // "",
+                .started_at // "",
+                .finished_at // "",
+                (.duration | tostring // ""),
+                (.queued_duration | tostring // ""),
+                (.user.username // ""),
+                (.commit.short_id // ""),
+                (.pipeline.id | tostring // ""),
+                (.pipeline.project_id | tostring // ""),
+                (.web_url // "")] | @tsv')
+
+      # 4) 用 IFS=$'\t' 只按 TAB 切分，以保留字段内的空格
+      IFS=$'\t' read -r status branch created started finished duration queued author short_sha pipeline_id project_id web_url <<< "$tsv"
+      # 取消 IFS 的影响（恢复默认），以免影响后续命令
+      unset IFS
+
+      # 5) 组装 JSON 请求体（通过 jq -n --arg 传变量）
+      json_data=$(jq -n \
+        --arg svc_name "$CI_PROJECT_NAME" \
+        --arg project_id "$project_id" \
+        --arg pipeline_id "$pipeline_id" \
+        --arg job_id "$job_id" \
+        --arg web_url "$web_url" \
+        --arg short_sha "$short_sha" \
+        --arg status "$status" \
+        --arg branch "$branch" \
+        --arg author "$author" \
+        --arg created_at "$created" \
+        --arg started_at "$started" \
+        --arg finished_at "$finished" \
+        --arg duration "$duration" \
+        --arg queued_duration "$queued" \
+        --arg email "$GITLAB_USER_EMAIL" \
+        --arg msg "$msg" \
+      '{
+        svc_name: $svc_name,
+        project_id: ($project_id | tonumber?),
+        pipeline_id: ($pipeline_id | tonumber?),
+        job_id: ($job_id | tonumber?),
+        job_url: $web_url,
+        short_sha: $short_sha,
+        status: $status,
+        branch: $branch,
+        author: $author,
+        created_at: $created_at,
+        started_at: $started_at,
+        finished_at: $finished_at,
+        duration: ($duration | tonumber?),
+        queued_duration: ($queued_duration | tonumber?),
+        email: $email,
+        msg: $msg
+      }')
+
+      curl -X POST -H "Content-Type: application/json" \
+        -H "skip: atlantis" \
+        -H "X-Atlantis-UUID:${ATLS_SVC_NAME}" \
+        -d "$json_data" "${ATLS_API_NEW}/deploy/ci/report"
+
+  tags:
+    - bfo
+  when: on_failure
+
+report_success:
+  stage: notify
+  script:
+    - |
+      # 仅上报 pipeline 基本信息（成功时触发）
+      pipeline_json=$(curl -s --header "PRIVATE-TOKEN: ${ATLS_GIT_PRIVATE_TOKEN}" \
+        "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/pipelines/${CI_PIPELINE_ID}")
+
+      # 提取时间字段并默认 finished_at 为当前时间
+      created=$(echo "$pipeline_json" | jq -r '.created_at // ""')
+      finished=$(echo "$pipeline_json" | jq -r '.finished_at // ""')
+      if [[ -z "$finished" || "$finished" == "null" ]]; then
+        # 生成与 GitLab API 一致的 ISO8601 时区格式：YYYY-MM-DDTHH:MM:SS+08:00（带冒号）
+        finished=$(date +%Y-%m-%dT%H:%M:%S%z)
+        finished=$(echo "$finished" | sed -E 's/([+-][0-9]{2})([0-9]{2})$/\1:\2/')
+      fi
+
+      # 去掉毫秒，转换为时间戳
+      created_no_ms=$(echo "$created" | sed -E 's/\.[0-9]+//')
+      finished_no_ms=$(echo "$finished" | sed -E 's/\.[0-9]+//')
+
+      created_ts=""
+      finished_ts=""
+
+      if [[ -n "$created_no_ms" && "$created_no_ms" != "null" ]]; then
+        created_ts=$(date -d "$created_no_ms" +%s 2>/dev/null || echo "")
+      fi
+      finished_ts=$(date -d "$finished_no_ms" +%s 2>/dev/null || echo "")
+
+      duration_seconds=""
+      if [[ -n "$created_ts" && -n "$finished_ts" ]]; then
+        if [[ "$finished_ts" -ge "$created_ts" ]]; then
+          duration_seconds=$((finished_ts - created_ts))
+        else
+          duration_seconds=0
+        fi
+      fi
+
+      # 构建上报 JSON，默认 status 为 success，并写入计算出的 finished_at 与 duration
+      if [[ -z "$duration_seconds" ]]; then
+        duration_json="null"
+      else
+        duration_json="$duration_seconds"
+      fi
+
+      json_data=$(echo "$pipeline_json" | jq -c \
+        --arg svc_name "$CI_PROJECT_NAME" \
+        --arg finished_at "$finished" \
+        --arg status "success" \
+        --arg msg "" \
+        --arg web_url_default "" \
+        --arg branch_default "" \
+        --arg author_default "" \
+        --arg created_default "" \
+        --arg started_default "" \
+        --arg short_len "8" \
+        --arg email "$GITLAB_USER_EMAIL" \
+        --argjson duration "$duration_json" '{
+          svc_name: $svc_name,
+          project_id: (.project_id // null),
+          pipeline_id: (.id // null),
+          job_id: null,
+          job_url: (.web_url // $web_url_default),
+          short_sha: (((.sha // "") | tostring) | .[0:($short_len|tonumber)]),
+          status: $status,
+          branch: (.ref // $branch_default),
+          author: (.user.username // $author_default),
+          created_at: (.created_at // $created_default),
+          started_at: (.started_at // $started_default),
+          finished_at: $finished_at,
+          duration: $duration,
+          queued_duration: (.queued_duration // null),
+          email: $email,
+          msg: $msg
+        }')
+
+      curl -X POST -H "Content-Type: application/json" \
+        -H "skip: atlantis" \
+        -H "X-Atlantis-UUID:${ATLS_SVC_NAME}" \
+        -d "$json_data" "${ATLS_API_NEW}/deploy/ci/report"
+  tags:
+    - bfo
+  when: on_success
+

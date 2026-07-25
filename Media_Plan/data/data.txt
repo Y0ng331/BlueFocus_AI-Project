@@ -1,0 +1,234 @@
+表单数据：
+{
+    "industry": "Game",
+    "objective": "performance",
+    "country_code": "BR",
+    "media": "google",
+    "start_date": "2026-01-01",
+    "end_date": "2026-03-01"
+}
+industry_benchmark_data:
+{
+    "code": 0,
+    "status": "success",
+    "message": "",
+    "message_en": "",
+    "data": {
+        "rows": [
+            {
+                "media": "google",
+                "ad_type": "AC",
+                "channel_type": "MULTI_CHANNEL",
+                "objective": "",
+                "country_code": "BR",
+                "account_count": 308,
+                "total_spend": 422846.27419999987,
+                "total_clicks": 6448534.0,
+                "total_impressions": 284685376.0,
+                "total_conversions": 35870708.0,
+                "total_video_views": 19895428.0,
+                "total_purchase_value": 56093.97099999999,
+                "benchmark_cpc": 0.06557246564878155,
+                "benchmark_cpm": 1.4853108373223916,
+                "benchmark_ctr": 0.022651441006931103,
+                "benchmark_cpa": 0.011788066023118358,
+                "benchmark_roas": 0.1326580708464949,
+                "benchmark_cvr": 5.562614386463652
+            },
+            {
+                "media": "google",
+                "ad_type": "DEMAND_GEN",
+                "channel_type": "DEMAND_GEN",
+                "objective": "",
+                "country_code": "BR",
+                "account_count": 566,
+                "total_spend": 135018.0078000008,
+                "total_clicks": 14391620.712800007,
+                "total_impressions": 382939930.8734998,
+                "total_conversions": 38465026.679300025,
+                "total_video_views": 33423160.263500012,
+                "total_purchase_value": 2832668.0675999997,
+                "benchmark_cpc": 0.009381709711117863,
+                "benchmark_cpm": 0.35258273403878215,
+                "benchmark_ctr": 0.037581927483958645,
+                "benchmark_cpa": 0.003510149854456251,
+                "benchmark_roas": 20.979927890774157,
+                "benchmark_cvr": 2.6727376608173783
+            },
+            {
+                "media": "google",
+                "ad_type": "display ads",
+                "channel_type": "DISPLAY",
+                "objective": "",
+                "country_code": "BR",
+                "account_count": 24,
+                "total_spend": 17749.383800000007,
+                "total_clicks": 326271.16909999965,
+                "total_impressions": 5406640.160400004,
+                "total_conversions": 373899.3215,
+                "total_video_views": 0.875,
+                "total_purchase_value": 16082.002900000005,
+                "benchmark_cpc": 0.05440071168090232,
+                "benchmark_cpm": 3.282886094399676,
+                "benchmark_ctr": 0.06034638137927434,
+                "benchmark_cpa": 0.04747102436236971,
+                "benchmark_roas": 0.9060597867065109,
+                "benchmark_cvr": 1.1459772021272363
+            },
+            {
+                "media": "google",
+                "ad_type": "Pmax",
+                "channel_type": "PERFORMANCE_MAX",
+                "objective": "",
+                "country_code": "BR",
+                "account_count": 32,
+                "total_spend": 11048.464131269699,
+                "total_clicks": 1728243.0,
+                "total_impressions": 16776015.0,
+                "total_conversions": 0.0,
+                "total_video_views": 1106.0,
+                "total_purchase_value": 162364.911841,
+                "benchmark_cpc": 0.006392888113112391,
+                "benchmark_cpm": 0.6585869249204712,
+                "benchmark_ctr": 0.10301868471147647,
+                "benchmark_cpa": null,
+                "benchmark_roas": 14.695699774366819,
+                "benchmark_cvr": 0.0
+            },
+            {
+                "media": "google",
+                "ad_type": "ACe",
+                "channel_type": "MULTI_CHANNEL",
+                "objective": "",
+                "country_code": "BR",
+                "account_count": 4,
+                "total_spend": 2370.7747,
+                "total_clicks": 37493.0,
+                "total_impressions": 2691775.0,
+                "total_conversions": 176608.0,
+                "total_video_views": 168612.0,
+                "total_purchase_value": 11990.6825,
+                "benchmark_cpc": 0.06323246205958445,
+                "benchmark_cpm": 0.8807477222278979,
+                "benchmark_ctr": 0.013928727326763939,
+                "benchmark_cpa": 0.013423937194238086,
+                "benchmark_roas": 5.057706453506527,
+                "benchmark_cvr": 4.71042594617662
+            },
+            {
+                "media": "google",
+                "ad_type": "ACp",
+                "channel_type": "MULTI_CHANNEL",
+                "objective": "",
+                "country_code": "BR",
+                "account_count": 2,
+                "total_spend": 1054.3527000000001,
+                "total_clicks": 207709.0,
+                "total_impressions": 4906002.0,
+                "total_conversions": 19539.0,
+                "total_video_views": 747.0,
+                "total_purchase_value": 0.0,
+                "benchmark_cpc": 0.005076105031558575,
+                "benchmark_cpm": 0.21491077663645472,
+                "benchmark_ctr": 0.04233773243467899,
+                "benchmark_cpa": 0.05396144633809305,
+                "benchmark_roas": 0.0,
+                "benchmark_cvr": 0.09406910629775311
+            },
+            {
+                "media": "google",
+                "ad_type": "search ads",
+                "channel_type": "SEARCH",
+                "objective": "",
+                "country_code": "BR",
+                "account_count": 4,
+                "total_spend": 568.4903,
+                "total_clicks": 4189.0,
+                "total_impressions": 24284.5,
+                "total_conversions": 5220.4488,
+                "total_video_views": 0.0,
+                "total_purchase_value": 2764.7222,
+                "benchmark_cpc": 0.13571026497970878,
+                "benchmark_cpm": 23.409594597376927,
+                "benchmark_ctr": 0.1724968601371245,
+                "benchmark_cpa": 0.10889682511587893,
+                "benchmark_roas": 4.86327066618375,
+                "benchmark_cvr": 1.246227930293626
+            }
+        ],
+        "total": 7
+    }
+}
+
+表单数据：
+{
+    "industry": "Game",
+    "objective": "performance",
+    "country_code": "BR",
+    "media": "google",
+    "start_date": "2026-01-01",
+    "end_date": "2026-03-01",
+    "kpi": "CPC",
+    "top_n": 3
+}
+
+account_structure_data:
+{
+    "code": 0,
+    "status": "success",
+    "message": "",
+    "message_en": "",
+    "data": {
+        "rows": [
+            {
+                "account_id": "6965314376",
+                "account_name": "SQ_01_1021_DG1D2(17)",
+                "media": "google",
+                "country_code": "BR",
+                "ad_type": "DEMAND_GEN",
+                "channel_type": "DEMAND_GEN",
+                "objective": "",
+                "total_spend": 0.0084,
+                "total_clicks": 12.0,
+                "total_impressions": 52.0,
+                "total_conversions": 51.0,
+                "total_video_views": 0.0,
+                "total_purchase_value": 0.0,
+                "kpi_value": 0.0007
+            },
+            {
+                "account_id": "8729870492",
+                "account_name": "SQ_01_0412B_DG11D4(26)",
+                "media": "google",
+                "country_code": "BR",
+                "ad_type": "DEMAND_GEN",
+                "channel_type": "DEMAND_GEN",
+                "objective": "",
+                "total_spend": 0.0006000000000000001,
+                "total_clicks": 1.0,
+                "total_impressions": 5.0,
+                "total_conversions": 5.0,
+                "total_video_views": 0.0,
+                "total_purchase_value": 0.0,
+                "kpi_value": 0.0006000000000000001
+            },
+            {
+                "account_id": "8817228629",
+                "account_name": "SQ_01_0428GOT_DG1D4(18)",
+                "media": "google",
+                "country_code": "BR",
+                "ad_type": "DEMAND_GEN",
+                "channel_type": "DEMAND_GEN",
+                "objective": "",
+                "total_spend": 0.0001,
+                "total_clicks": 1.0,
+                "total_impressions": 1.0,
+                "total_conversions": 0.0,
+                "total_video_views": 0.0,
+                "total_purchase_value": 0.0,
+                "kpi_value": 0.0001
+            }
+        ],
+        "total": 3
+    }
+}

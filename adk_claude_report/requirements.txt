@@ -1,0 +1,25 @@
+# ADK Layer
+google-adk>=1.20.0
+google-genai>=1.53.0
+google-cloud-aiplatform>=1.129.0
+
+# Claude Execution Layer (Claude Code SDK)
+claude-agent-sdk>=0.1.59
+
+# Web Framework
+fastapi==0.115.14
+uvicorn==0.34.3
+sse-starlette==3.0.2
+
+# Data Validation
+pydantic==2.12.3
+
+# Database & Cache
+sqlalchemy==2.0.40
+redis==4.5.5
+
+# Utilities
+loguru==0.7.3
+python-dotenv==1.1.0
+httpx==0.28.1
+mcp>=1.0.0
